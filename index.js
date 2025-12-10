@@ -30,14 +30,12 @@ function displayData(data){
     var p3 = document.createElement('p');
     p3.textContent  = data.content ;
 
-    var p4 = document.createElement('a');
-    p4.setAttribute('href', data.url);
-console.log(p4)
+
+
     text.appendChild(p1);
     text.appendChild(p2);
     text.appendChild(p3);
-text.appendChild(p4);
- 
+    
      item.appendChild(imgEl);
     item.appendChild(text);
 
@@ -52,7 +50,7 @@ function loadApi(){
  card.innerHTML = '';
 
    
-    var url = `https://gnews.io/api/v4/top-headlines?category=${letter}&lang=en&country=india&max=25&apikey=bdbd5cdc066c141f68cd4337619f3470`;
+    var url = `https://gnews.io/api/v4/top-headlines?category=${letter}&lang=en&country=us&max=10&apikey=163f4af645434101b0c8ef1df67ad542`;
 
     fetch(url)
     .then((response) => response.json())

@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewsHub - Your Daily News</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset & Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+            --text-color: #334155;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--dark-color);
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo span {
+            color: var(--primary-color);
+        }
+
+        .tagline {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        /* Controls Section */
+        .controls {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin: 2rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 0.95rem;
+        }
+
+        select, input {
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn i {
+            font-size: 1.1rem;
+        }
+
+        /* News Cards Grid */
+        .news-container {
+            margin: 2rem 0;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .news-image {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .news-content {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .news-description {
+            color: var(--text-color);
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .news-source {
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .news-date {
+            font-style: italic;
+        }
+
+        .news-category {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(37, 99, 235, 0.9);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 1;
+        }
+
+        .card-header {
+            position: relative;
+        }
+
+        /* Loading & Error States */
+        .loading, .error, .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin: 2rem 0;
+        }
+
+        .loading i, .error i, .no-results i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .error i {
+            color: var(--danger-color);
+        }
+
+        .loading h3, .error h3, .no-results h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+
+        .loading p, .error p, .no-results p {
+            color: var(--text-color);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin: 3rem 0;
+        }
+
+        .page-btn {
+            background: white;
+            border: 1px solid var(--border-color);
+            color: var(--dark-color);
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 2.5rem 0;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .copyright {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                min-width: 100%;
+            }
+            
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: center;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .news-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .news-card {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-newspaper"></i>
+                    <div>
+                        <h1>News<span>Hub</span></h1>
+                        <p class="tagline">Stay informed with the latest news from around the world</p>
+                    </div>
+                </div>
+                <div class="header-stats">
+                    <p><i class="fas fa-globe-americas"></i> Global Coverage</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Controls -->
+        <section class="controls">
+            <div class="filter-group">
+                <label for="category"><i class="fas fa-filter"></i> Category</label>
+                <select id="category">
+                    <option value="general">General</option>
+                    <option value="business">Business</option>
+                    <option value="technology">Technology</option>
+                    <option value="sports">Sports</option>
+                    <option value="entertainment">Entertainment</option>
+                    <option value="health">Health</option>
+                    <option value="science">Science</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="country"><i class="fas fa-flag"></i> Country</label>
+                <select id="country">
+                    <option value="us">United States</option>
+                    <option value="gb">United Kingdom</option>
+                    <option value="ca">Canada</option>
+                    <option value="au">Australia</option>
+                    <option value="in">India</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="search"><i class="fas fa-search"></i> Search Keywords</label>
+                <input type="text" id="search" placeholder="E.g., AI, Elections, Bitcoin...">
+            </div>
+            
+            <button id="fetchNews" class="btn">
+                <i class="fas fa-sync-alt"></i> Get News
+            </button>
+        </section>
+
+        <!-- News Container -->
+        <section class="news-container">
+            <div class="loading" id="loading" style="display: none;">
+                <i class="fas fa-spinner fa-spin"></i>
+                <h3>Loading News...</h3>
+                <p>Fetching the latest articles for you</p>
+            </div>
+            
+            <div class="error" id="error" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Something Went Wrong</h3>
+                <p id="errorMessage">Failed to load news. Please try again later.</p>
+                <button class="btn" style="margin-top: 1rem;" onclick="loadNews()">
+                    <i class="fas fa-redo"></i> Try Again
+                </button>
+            </div>
+            
+            <div class="no-results" id="noResults" style="display: none;">
+                <i class="fas fa-search"></i>
+                <h3>No Articles Found</h3>
+                <p>Try changing your search criteria or category</p>
+            </div>
+            
+            <div id="newsGrid" class="news-grid">
+                <!-- News cards will be inserted here -->
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="pagination" style="display: none;">
+                <button class="page-btn" id="prevBtn">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span class="page-info" id="pageInfo">Page 1 of 5</span>
+                <button class="page-btn" id="nextBtn">
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">NewsHub</div>
+                <div class="footer-links">
+                    <a href="#"><i class="fas fa-info-circle"></i> About</a>
+                    <a href="#"><i class="fas fa-envelope"></i> Contact</a>
+                    <a href="#"><i class="fas fa-shield-alt"></i> Privacy</a>
+                    <a href="#"><i class="fas fa-file-contract"></i> Terms</a>
+                </div>
+                <p class="copyright">
+                    &copy; 2023 NewsHub. All rights reserved. Powered by NewsAPI.
+                </p>
+                <p class="copyright">
+                    <small>This project uses the NewsAPI for fetching news articles.</small>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // API Configuration
+        const API_KEY = '02fa5fed9a70111df3bdecea02d8faca'; // Replace with your actual API key
+        const BASE_URL = 'https://gnews.io/api/v4';
+
+        // DOM Elements
+        const categorySelect = document.getElementById('category');
+        const countrySelect = document.getElementById('country');
+        const searchInput = document.getElementById('search');
+        const fetchNewsBtn = document.getElementById('fetchNews');
+        const newsGrid = document.getElementById('newsGrid');
+        const loadingDiv = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+        const noResultsDiv = document.getElementById('noResults');
+        const paginationDiv = document.getElementById('pagination');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const pageInfo = document.getElementById('pageInfo');
+
+        // State
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentCategory = 'general';
+        let currentCountry = 'us';
+        let currentSearch = '';
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            loadNews();
+            
+            // Event Listeners
+            fetchNewsBtn.addEventListener('click', () => {
+                currentPage = 1;
+                loadNews();
+            });
+            
+            prevBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    loadNews();
+                }
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    loadNews();
+                }
+            });
+            
+            // Press Enter in search input to fetch news
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    currentPage = 1;
+                    loadNews();
+                }
+            });
+        });
+
+        // Fetch news from API
+        async function loadNews() {
+            // Get current filter values
+            currentCategory = categorySelect.value;
+            currentCountry = countrySelect.value;
+            currentSearch = searchInput.value.trim();
+            
+            // Show loading state
+            showLoading();
+            
+            try {
+                // Build API URL based on filters
+                let apiUrl;
+                
+                if (currentSearch) {
+                    // Search for specific keywords
+                    apiUrl = `${BASE_URL}/search?q=${encodeURIComponent(currentSearch)}&lang=en&country=${currentCountry}&max=10&apikey=${API_KEY}&page=${currentPage}`;
+                } else {
+                    // Get top headlines by category
+                    apiUrl = `${BASE_URL}/top-headlines?category=${currentCategory}&lang=en&country=${currentCountry}&max=10&apikey=${API_KEY}&page=${currentPage}`;
+                }
+                
+                console.log('Fetching from:', apiUrl);
+                
+                // Fetch data from API
+                const response = await fetch(apiUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Hide loading state
+                hideLoading();
+                
+                // Check if we have articles
+                if (data.articles && data.articles.length > 0) {
+                    // Hide error and no results
+                    errorDiv.style.display = 'none';
+                    noResultsDiv.style.display = 'none';
+                    
+                    // Calculate total pages (assuming 10 articles per page)
+                    totalPages = Math.ceil(data.totalArticles / 10) || 1;
+                    
+                    // Display articles
+                    displayNews(data.articles);
+                    
+                    // Update pagination
+                    updatePagination();
+                } else {
+                    // No articles found
+                    showNoResults();
+                }
+            } catch (error) {
+                console.error('Error fetching news:', error);
+                showError(error.message);
+            }
+        }
+
+        // Display news articles in grid
+        function displayNews(articles) {
+            // Clear existing articles
+            newsGrid.innerHTML = '';
+            
+            // Create and append article cards
+            articles.forEach((article, index) => {
+                const newsCard = createNewsCard(article, index);
+                newsGrid.appendChild(newsCard);
+            });
+        }
+
+        // Create a news card element
+        function createNewsCard(article, index) {
+            const card = document.createElement('div');
+            card.className = 'news-card';
+            card.style.animationDelay = `${index * 0.1}s`;
+            
+            // Format date
+            const publishedDate = new Date(article.publishedAt);
+            const formattedDate = publishedDate.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            
+            // Set image or placeholder
+            const imageUrl = article.image || 'https://images.unsplash.com/photo-1588681664899-f142ff2dc9b1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80';
+            
+            // Truncate description if too long
+            const maxDescriptionLength = 150;
+            let description = article.description || article.content || '';
+            if (description.length > maxDescriptionLength) {
+                description = description.substring(0, maxDescriptionLength) + '...';
+            }
+            
+            // Create card HTML
+            card.innerHTML = `
+                <div class="card-header">
+                    <div class="news-category">${currentCategory.toUpperCase()}</div>
+                    <img src="${imageUrl}" alt="${article.title}" class="news-image" onerror="this.src='https://images.unsplash.com/photo-1588681664899-f142ff2dc9b1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80'">
+                </div>
+                <div class="news-content">
+                    <h3 class="news-title">${article.title}</h3>
+                    <p class="news-description">${description}</p>
+                    <div class="news-meta">
+                        <span class="news-source">${article.source.name}</span>
+                        <span class="news-date">${formattedDate}</span>
+                    </div>
+                </div>
+            `;
+            
+            // Add click event to open article
+            card.addEventListener('click', () => {
+                window.open(article.url, '_blank');
+            });
+            
+            return card;
+        }
+
+        // Update pagination controls
+        function updatePagination() {
+            if (totalPages > 1) {
+                paginationDiv.style.display = 'flex';
+                pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+                
+                // Enable/disable buttons
+                prevBtn.disabled = currentPage === 1;
+                nextBtn.disabled = currentPage === totalPages;
+            } else {
+                paginationDiv.style.display = 'none';
+            }
+        }
+
+        // Show loading state
+        function showLoading() {
+            loadingDiv.style.display = 'block';
+            errorDiv.style.display = 'none';
+            noResultsDiv.style.display = 'none';
+            newsGrid.innerHTML = '';
+            paginationDiv.style.display = 'none';
+        }
+
+        // Hide loading state
+        function hideLoading() {
+            loadingDiv.style.display = 'none';
+        }
+
+        // Show error state
+        function showError(message) {
+            loadingDiv.style.display = 'none';
+            errorDiv.style.display = 'block';
+            document.getElementById('errorMessage').textContent = 
+                message || 'Failed to load news. Please check your internet connection and try again.';
+            newsGrid.innerHTML = '';
+            paginationDiv.style.display = 'none';
+        }
+
+        // Show no results state
+        function showNoResults() {
+            loadingDiv.style.display = 'none';
+            errorDiv.style.display = 'none';
+            noResultsDiv.style.display = 'block';
+            newsGrid.innerHTML = '';
+            paginationDiv.style.display = 'none';
+        }
+
+        // Sample data for testing (in case API fails)
+        const sampleArticles = [
+            {
+                title: "New Breakthrough in Renewable Energy Technology",
+                description: "Scientists have developed a new solar panel technology that could double energy efficiency while reducing costs by 30%.",
+                content: "The new technology uses perovskite materials combined with silicon to create a tandem solar cell that captures more of the sun's energy spectrum.",
+                image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+                source: { name: "TechNews" },
+                publishedAt: new Date().toISOString(),
+                url: "https://example.com/article1"
+            },
+            {
+                title: "Global Markets Show Resilience Amid Economic Challenges",
+                description: "Despite ongoing economic uncertainties, global markets have shown surprising resilience this quarter.",
+                content: "Analysts point to strong corporate earnings and technological innovation as key factors driving market performance.",
+                image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+                source: { name: "Finance Daily" },
+                publishedAt: new Date(Date.now() - 86400000).toISOString(),
+                url: "https://example.com/article2"
+            },
+            {
+                title: "AI Revolutionizing Healthcare Diagnostics",
+                description: "Artificial intelligence systems are now outperforming human doctors in detecting early-stage diseases from medical scans.",
+                content: "The AI systems have shown remarkable accuracy in identifying cancers, neurological disorders, and cardiovascular issues from imaging data.",
+                image: "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
+                source: { name: "HealthTech Magazine" },
+                publishedAt: new Date(Date.now() - 172800000).toISOString(),
+                url: "https://example.com/article3"
+            }
+        ];
+
+        // Uncomment this line to use sample data if API fails
+        // displayNews(sampleArticles);
+    </script>
+</body>
+</html>
